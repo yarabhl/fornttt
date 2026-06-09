@@ -610,8 +610,7 @@ function renderRoleBasedNavigation() {
     // Driver Items - MOVE TO TOP
     if (role === 'delivery') {
         menuStructure.push(
-            { href: 'deliveries.html?tab=available', icon: 'fa-inbox', label: 'sidebar-deliveries-available', fallback: 'Livraisons dispo' },
-            { href: 'deliveries.html?tab=active', icon: 'fa-truck-fast', label: 'sidebar-deliveries-active', fallback: 'Livraisons en cours' }
+            { href: 'deliveries.html', icon: 'fa-truck-fast', label: 'sidebar-deliveries', fallback: 'Livraisons' }
         );
     }
 
