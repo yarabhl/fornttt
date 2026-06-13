@@ -251,52 +251,17 @@
         }
 
         try {
-            const response = await fetch('http://127.0.0.1:8080/api/auth/login/', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ email: email, password: password })
-            });
+            // Mock Login (No backend)
+            localStorage.setItem('accessToken', 'mock-access');
+            localStorage.setItem('refreshToken', 'mock-refresh');
 
-            if (!response.ok) {
-                throw new Error('Identifiants incorrects ou erreur serveur.');
-            }
-
-            const data = await response.json();
-
-            // Store tokens securely
-            localStorage.setItem('accessToken', data.access);
-            localStorage.setItem('refreshToken', data.refresh);
-
-            // Fetch current user details
-            const userResponse = await fetch('http://127.0.0.1:8080/api/auth/me/', {
-                headers: {
-                    'Authorization': 'Bearer ' + data.access
-                }
-            });
-
-            if (userResponse.ok) {
-                const userData = await userResponse.json();
-                const user = {
-                    name: userData.username,
-                    email: userData.email,
-                    type: userData.role || role,
-                    location: userData.wilaya,
-                    phone: userData.phone
-                };
-                localStorage.setItem('currentUser', JSON.stringify(user));
-                localStorage.setItem('userRole', user.type);
-            } else {
-                // Fallback if profile fetch fails
-                const user = {
-                    name: email.split('@')[0],
-                    email: email,
-                    type: role
-                };
-                localStorage.setItem('currentUser', JSON.stringify(user));
-                localStorage.setItem('userRole', role);
-            }
+            const user = {
+                name: email.split('@')[0],
+                email: email,
+                type: role
+            };
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            localStorage.setItem('userRole', role);
 
             window.showNotification(role === 'client' ? "Bienvenue !" : "Connexion réussie !");
             setTimeout(() => {
@@ -604,94 +569,35 @@
             };
 
             try {
-                const response = await fetch('http://127.0.0.1:8080/api/auth/register/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(userData)
-                });
+                // Mock Register (No backend)
+                localStorage.setItem('accessToken', 'mock-access');
+                localStorage.setItem('refreshToken', 'mock-refresh');
 
-                if (!response.ok) {
-                    let errMsg = 'Erreur lors de l\'inscription.';
-                    const contentType = response.headers.get('content-type');
-                    if (contentType && contentType.includes('application/json')) {
-                        const errData = await response.json();
-                        if (errData.email) {
-                            errMsg = 'Cet email est déjà utilisé.';
-                        } else {
-                            const firstErr = Object.values(errData)[0];
-                            if (firstErr) {
-                                errMsg = Array.isArray(firstErr) ? firstErr[0] : firstErr;
-                            }
-                        }
+                const user = {
+                    name: name || email.split('@')[0],
+                    email: email,
+                    type: role,
+                    location: location || '',
+                    phone: phone || ''
+                };
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                localStorage.setItem('userRole', role);
+
+                window.showNotification("Inscription et connexion réussies !");
+                setTimeout(() => {
+                    const finalRole = localStorage.getItem('userRole') || role;
+                    if (finalRole === 'logistics') {
+                        window.location.href = 'logistics.html';
+                    } else if (finalRole === 'warehouse') {
+                        window.location.href = 'warehouse.html';
+                    } else if (finalRole === 'delivery') {
+                        window.location.href = 'deliveries.html';
+                    } else if (finalRole === 'agent') {
+                        window.location.href = 'agent-dashboard.html';
                     } else {
-                        errMsg = 'Cet email est déjà utilisé ou le serveur a rencontré un problème.';
+                        location.reload();
                     }
-                    throw new Error(errMsg);
-                }
-
-                // Automatic Login
-                const loginRes = await fetch('http://127.0.0.1:8080/api/auth/login/', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({ email: email, password: pass })
-                });
-
-                if (loginRes.ok) {
-                    const data = await loginRes.json();
-                    localStorage.setItem('accessToken', data.access);
-                    localStorage.setItem('refreshToken', data.refresh);
-
-                    // Fetch profile details
-                    const userResponse = await fetch('http://127.0.0.1:8080/api/auth/me/', {
-                        headers: {
-                            'Authorization': 'Bearer ' + data.access
-                        }
-                    });
-
-                    if (userResponse.ok) {
-                        const userData = await userResponse.json();
-                        const user = {
-                            name: userData.username,
-                            email: userData.email,
-                            type: userData.role || role,
-                            location: userData.wilaya,
-                            phone: userData.phone
-                        };
-                        localStorage.setItem('currentUser', JSON.stringify(user));
-                        localStorage.setItem('userRole', user.type);
-                    } else {
-                        const user = {
-                            name: email.split('@')[0],
-                            email: email,
-                            type: role
-                        };
-                        localStorage.setItem('currentUser', JSON.stringify(user));
-                        localStorage.setItem('userRole', role);
-                    }
-
-                    window.showNotification("Inscription et connexion réussies !");
-                    setTimeout(() => {
-                        const finalRole = localStorage.getItem('userRole') || role;
-                        if (finalRole === 'logistics') {
-                            window.location.href = 'logistics.html';
-                        } else if (finalRole === 'warehouse') {
-                            window.location.href = 'warehouse.html';
-                        } else if (finalRole === 'delivery') {
-                            window.location.href = 'deliveries.html';
-                        } else if (finalRole === 'agent') {
-                            window.location.href = 'agent-dashboard.html';
-                        } else {
-                            location.reload();
-                        }
-                    }, 500);
-                } else {
-                    window.showNotification("Inscription réussie ! Veuillez vous connecter.");
-                    setTimeout(() => toggleForm(role + 'Login'), 1500);
-                }
+                }, 500);
             } catch (error) {
                 window.showNotification(error.message, "error");
             } finally {
